@@ -1,25 +1,25 @@
 .circle {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 10px;
-    margin-left: 20px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 0.5rem;
+  vertical-align: middle;
 }
 
 .red {
-    background-color: red;
+  background-color: red;
 }
 
 .yellow {
-    background-color: #ffbb00;
+  background-color: #ffbb00;
 }
 
 .green {
-    background-color: green;
+  background-color: green;
 }
 
 .status {
-    display: inline-block;
-    
+  display: inline-block;
+  margin-right: 1.25rem;
 }

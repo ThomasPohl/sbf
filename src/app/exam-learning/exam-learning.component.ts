@@ -1,134 +1,83 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, effect, inject, input, resource, signal, untracked } from '@angular/core';
+import { LoadStateComponent } from '../load-state/load-state.component';
+import { prepareQuestion } from '../prepare-question';
+import { QuestionCardComponent } from '../question-card/question-card.component';
+import { ExamData, PreparedQuestion } from '../question-overview';
+import { LearningService } from '../services/learning.service';
 import { QuestionService } from '../services/question-service';
-import { Question } from '../question-overview';
 import { StorageService } from '../services/storage.service';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { LogoComponent } from '../logo/logo.component';
 
 @Component({
   selector: 'app-exam-learning',
-  standalone: true,
-  imports: [CommonModule, FormsModule, LogoComponent],
+  imports: [LoadStateComponent, QuestionCardComponent],
   templateUrl: './exam-learning.component.html',
-  styleUrl: './exam-learning.component.scss'
+  styleUrl: './exam-learning.component.scss',
 })
-export class ExamLearningComponent implements OnInit {
-  examName: string | null = null;
-  currentQuestion: Question | null = null;
-  phase: string = 'showQuestion';
-  selectedAnswer: number | null = null;
+export class ExamLearningComponent {
+  private readonly questionService = inject(QuestionService);
+  private readonly learning = inject(LearningService);
+  private readonly storage = inject(StorageService);
 
-  constructor(
-    private activatedRoute: ActivatedRoute,
-    private _router: Router,
-    private questionService: QuestionService,
-    private storageService: StorageService
-  ) {
-    this.activatedRoute.params.subscribe(params => {
-      this.examName = params['exam'];
+  /** Short name of the exam, from the route. */
+  readonly exam = input.required<string>();
+
+  protected readonly data = resource({
+    params: () => this.exam(),
+    loader: ({ params }) => this.questionService.loadExam(params),
+  });
+  protected readonly current = signal<PreparedQuestion | null>(null);
+  protected readonly selected = signal<number | null>(null);
+  protected readonly revealed = signal(false);
+
+  private recentIds: string[] = [];
+
+  constructor() {
+    effect(() => {
+      if (this.data.hasValue()) {
+        const exam = this.data.value();
+        untracked(() => {
+          this.recentIds = [];
+          this.nextQuestion(exam);
+        });
+      }
     });
   }
 
-  ngOnInit(): void {
-    this.activatedRoute.data.subscribe(data => {
-      console.log('ExamLearningComponent.ngOnInit');
-      console.log(data);
-      //this.questionService.setQuestions(data['questions']);
-      this.nextQuestion();
-    });
-  }
-
-  randomQuestion(): Question {
-    const categories = this.getQuestionCategories();
-    const category = categories[Math.floor(Math.random() * categories.length)];
-    const questions = this.getQuestionsOfCategory(category);
-    let result = questions[Math.floor(Math.random() * questions.length)];
-
-    this.shuffle(result);
-
-    return result;
-  }
-
-
-  /**
-   *
-   * @param question Shuffle the answers of the question
-   * The former correct answer is saved in question.correctAnswer and needs to be updated to the new index
-   */
-  shuffle(question: Question) {
-    const correctAnswer = question.answers[question.correctAnswer];
-
-    let shuffeledAnswers = [];
-    while (question.answers.length > 0) {
-      const index = Math.floor(Math.random() * question.answers.length);
-      shuffeledAnswers.push(question.answers[index]);
-      question.answers.splice(index, 1);
-    }
-    question.answers = shuffeledAnswers;
-    question.correctAnswer = question.answers.indexOf(correctAnswer);
-  }
-
-
-  getQuestionCategories(): string[] {
-    console.log('getQuestionCategories for ' + this.examName);
-    if (this.examName == null) {
-      return [];
+  /** The first click selects an answer, a second click on the same answer checks it. */
+  protected choose(index: number): void {
+    if (this.selected() === index) {
+      this.check();
     } else {
-      return Array.from(this.questionService.getQuestionsOfExam(this.examName)?.keys() || []);
+      this.selected.set(index);
     }
   }
 
-  getQuestionsOfCategory(category: string): Question[] {
-    if (this.examName == null) {
-      return [];
-    } else {
-      return this.questionService.getQuestionsOfExam(this.examName).get(category) || [];
+  protected check(): void {
+    const selected = this.selected();
+    const current = this.current();
+    if (this.revealed() || selected === null || !current) {
+      return;
+    }
+    this.revealed.set(true);
+    this.storage.recordAnswer(this.exam(), current.question.id, current.options[selected].correct);
+  }
+
+  /** Open questions have no answers to choose from, the learner rates the own answer. */
+  protected rate(known: boolean, exam: ExamData): void {
+    const current = this.current();
+    if (current) {
+      this.storage.recordAnswer(this.exam(), current.question.id, known);
+      this.nextQuestion(exam);
     }
   }
 
-  selectAnswer(answer: number): boolean {
-
-    if (this.phase != 'showQuestion') {
-      console.log('selectAnswer ignored');
-      return false;
+  protected nextQuestion(exam: ExamData): void {
+    const question = this.learning.nextQuestion(exam, this.recentIds);
+    if (question) {
+      this.recentIds = [...this.recentIds.slice(-9), question.id];
     }
-    if (this.selectedAnswer == answer) {
-      this.checkAnswer();
-    } else {
-      this.selectedAnswer = answer;
-    }
-    return true;
+    this.current.set(question && prepareQuestion(question));
+    this.selected.set(null);
+    this.revealed.set(false);
   }
-
-  checkAnswer(): void {
-    if (this.selectedAnswer == this.currentQuestion?.correctAnswer) {
-      this.incrementSuccessfulAttempts();
-      this.phase = 'correct';
-    } else {
-      this.phase = 'wrong';
-      this.resetSuccessfulAttempts();
-    }
-  }
-
-  nextQuestion(): void {
-    this.currentQuestion = this.randomQuestion();
-    this.phase = 'showQuestion';
-    this.selectedAnswer = null;
-  }
-
-  incrementSuccessfulAttempts(): void {
-    if (this.currentQuestion) {
-      this.storageService.setSuccessfulAttempts(this.examName || '', this.currentQuestion?.id || '', ++this.currentQuestion.successfulAttempts);
-    }
-  }
-
-  resetSuccessfulAttempts(): void {
-    if (this.currentQuestion) {
-      this.storageService.resetSuccessfulAttempts(this.examName || '', this.currentQuestion?.id || '');
-      this.currentQuestion.successfulAttempts=0;
-    }
-  }
-
 }

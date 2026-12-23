@@ -1,0 +1,30 @@
+<div class="card">
+  <div class="card-body">
+    <div class="identifier">{{ prepared().question.id }}</div>
+    <h2 class="card-title h5">{{ prepared().question.text }}</h2>
+    @for (src of images(); track $index) {
+      <img [src]="src" class="question-image" alt="Abbildung zur Frage" />
+    }
+    <div role="radiogroup" [attr.aria-label]="prepared().question.text">
+      @for (option of prepared().options; track option; let i = $index) {
+        <label class="answer" [class.selected]="selected() === i">
+          <input
+            type="radio"
+            class="visually-hidden"
+            [name]="group()"
+            [checked]="selected() === i"
+            [disabled]="revealed()"
+            (click)="choose.emit(i)"
+          />
+          {{ option.text }}
+          @if (revealed() && option.correct) {
+            <span class="correct" role="img" aria-label="richtig">✓</span>
+          } @else if (revealed() && selected() === i) {
+            <span class="wrong" role="img" aria-label="falsch">✗</span>
+          }
+        </label>
+      }
+    </div>
+    <ng-content />
+  </div>
+</div>

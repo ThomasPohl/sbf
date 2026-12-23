@@ -1,20 +1,10 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import {Router} from "@angular/router";
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-logo',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink],
   templateUrl: './logo.component.html',
-  styleUrl: './logo.component.scss'
+  styleUrl: './logo.component.scss',
 })
-export class LogoComponent {
-
-  constructor(private _router: Router) {
-  }
-
-  goHome() {
-    this._router.navigateByUrl('/');
-  }
-}
+export class LogoComponent {}

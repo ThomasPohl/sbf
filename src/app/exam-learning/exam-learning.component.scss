@@ -1,38 +1,14 @@
-.card {
-    margin: 20px auto;
-    padding: 20px;
-    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
-    width: 28rem;
-  }
-
-.identifier{
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 0.8em; /* Make the identifier small */
-  color: #666; /* Optional: Set a color for the identifier */
+.model-answer {
+  white-space: pre-line;
 }
 
-  .card-text {
-    margin: 10px 0;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-  }
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
 
-  .bi-check-circle-fill {
-    color: green;
-  }
-
-  .bi-exclamation-circle-fill {
-    color: red;
-  }
-
-  .card-text.selected {
-    border: 2px solid #007bff;
-  }
-
-  .form-check-input {
-    display: none;
-  }
+.answer-image {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 1rem;
+}

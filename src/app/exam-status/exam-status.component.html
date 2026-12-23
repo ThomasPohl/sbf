@@ -1,4 +1,3 @@
-<div class="status"><div class="circle red"></div>{{getRedCount()}}</div>
-<div class="status"><div class="circle yellow"></div>
-  {{ getYellowCount() }}</div>
-<div class="status"><div class="circle green"></div>{{getGreenCount()}}</div>
+<div class="status"><span class="circle red"></span>{{ progress().open }} offen</div>
+<div class="status"><span class="circle yellow"></span>{{ progress().started }} begonnen</div>
+<div class="status"><span class="circle green"></span>{{ progress().learned }} gelernt</div>

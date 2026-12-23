@@ -1,9 +1,11 @@
-<h2>Wähle deine Prüfung</h2>
+<div class="page">
+  <h1 class="h2">Wähle deine Prüfung</h1>
 
-<div class="card-container">
-  <div *ngFor="let exam of exams" class="card exam" (click)="navigateToExam(exam.shortName)">
-    <div class="card-body">
-      <h5>{{exam.name}}</h5>
-    </div>
-  </div>
+  @if (exams.hasValue()) {
+    @for (exam of exams.value(); track exam.shortName) {
+      <a class="card exam" [routerLink]="['/exam', exam.shortName]">{{ exam.name }}</a>
+    }
+  } @else {
+    <app-load-state [failed]="exams.status() === 'error'" (retry)="exams.reload()" />
+  }
 </div>

@@ -1,30 +1,32 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** Stores the learning progress in the browser. */
+@Injectable({ providedIn: 'root' })
 export class StorageService {
-  constructor() {
+  getSuccessfulAttempts(exam: string, questionId: string): number {
+    return parseInt(localStorage.getItem(this.countKey(exam, questionId)) || '0', 10) || 0;
   }
 
-  getCorrectAnswerCount(exam: string, questionId: string): number {
-    const key = `exam_${exam}_question_${questionId}_correct_count`;
-    return parseInt(localStorage.getItem(key) || '0', 10);
+  /** True if the most recent answer was wrong. */
+  wasWrong(exam: string, questionId: string): boolean {
+    return localStorage.getItem(this.wrongKey(exam, questionId)) !== null;
   }
 
-  resetSuccessfulAttempts(exam: string, questionId: string): void {
-    const key = `exam_${exam}_question_${questionId}_correct_count`;
-    localStorage.setItem(key, "0");
+  recordAnswer(exam: string, questionId: string, correct: boolean): void {
+    const count = correct ? this.getSuccessfulAttempts(exam, questionId) + 1 : 0;
+    localStorage.setItem(this.countKey(exam, questionId), count.toString());
+    if (correct) {
+      localStorage.removeItem(this.wrongKey(exam, questionId));
+    } else {
+      localStorage.setItem(this.wrongKey(exam, questionId), '1');
+    }
   }
 
-  incrementSuccessfulAttempts(exam: string, questionId: string): void {
-    const key = `exam_${exam}_question_${questionId}_correct_count`;
-    const count = parseInt(localStorage.getItem(key) || '0', 10);
-    localStorage.setItem(key, (count + 1).toString());
-  }
-  setSuccessfulAttempts(exam: string, questionId: string, count: number): void {
-    const key = `exam_${exam}_question_${questionId}_correct_count`;
-    localStorage.setItem(key, count.toString());
+  private countKey(exam: string, questionId: string): string {
+    return `exam_${exam}_question_${questionId}_correct_count`;
   }
 
+  private wrongKey(exam: string, questionId: string): string {
+    return `exam_${exam}_question_${questionId}_wrong`;
+  }
 }
