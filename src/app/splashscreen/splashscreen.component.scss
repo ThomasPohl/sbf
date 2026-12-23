@@ -1,34 +1,68 @@
-.splash {
+// The picture has the same colours in the light and in the dark theme
+:host {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 41rem;
+  overflow: hidden;
+  background: linear-gradient(var(--brand), #2f74b5 45%, #b5d9ef 78%);
+  color: #fff;
+}
 
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.intro {
+  position: relative;
+  z-index: 1;
+  max-width: 68rem;
+  padding: clamp(1.25rem, 6vh, 5rem) 1.25rem 0;
+
+  @media (min-width: 56rem) {
+    padding-left: 6vw;
+  }
+}
+
+h1 {
+  max-width: 11em;
+  font-size: clamp(2.375rem, 1.6rem + 3.2vw, 4rem);
+  line-height: 1.05;
+}
+
+p {
+  max-width: 27rem;
+  margin: 0.875rem 0 1.5rem;
+  font-size: 1.125rem;
+}
+
+.start {
+  display: inline-flex;
   align-items: center;
-  padding: 1rem;
-  text-align: center;
-  font-size: 2em;
-}
-
-.logo-container {
-  margin-top: 20px;
-}
-
-button {
-  margin-top: 50px;
-  padding: 10px 20px;
-  background-color: #5aaef0;
-  border: none;
-  border-radius: 5px;
-  color: white;
-  font-size: 1em;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  border-radius: var(--radius);
+  background: #fff;
+  color: #123f70;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
 
   &:hover {
-    background-color: #1e5799;
+    background: #e0eefa;
   }
 
-  &:active {
-    background-color: #164a7a;
+  &:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+// On narrow screens, the picture is cropped around the boat
+.scene {
+  position: absolute;
+  right: min(0px, 50vw - 336px);
+  bottom: 0;
+  width: 1100px;
+  height: auto;
+
+  @media (min-width: 1100px) {
+    right: 0;
+    width: 100%;
   }
 }

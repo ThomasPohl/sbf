@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { displayName } from '../exam-names';
 import { variantsOf } from '../exam-rules';
 import { ExamStatusComponent } from '../exam-status/exam-status.component';
 import { LoadStateComponent } from '../load-state/load-state.component';
@@ -25,4 +26,5 @@ export class ExamComponent {
     () => this.data.hasValue() && this.data.value().categories.some((category) => category.questions.length > 0),
   );
   protected readonly hasTest = computed(() => this.data.hasValue() && variantsOf(this.data.value()).length > 0);
+  protected readonly displayName = displayName;
 }

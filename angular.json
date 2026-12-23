@@ -21,25 +21,17 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/favicon.ico"
+              "src/favicon.ico",
+              "src/favicon.svg"
             ],
             "styles": [
+              "@fontsource/barlow/latin-400.css",
+              "@fontsource/barlow/latin-500.css",
+              "@fontsource/barlow/latin-600.css",
+              "@fontsource/barlow-semi-condensed/latin-600.css",
               "src/styles.scss"
             ],
-            "outputPath": "dist/sbf",
-            "stylePreprocessorOptions": {
-              "sass": {
-                "silenceDeprecations": [
-                  "import",
-                  "global-builtin",
-                  "color-functions",
-                  "if-function"
-                ]
-              },
-              "includePaths": [
-                "node_modules"
-              ]
-            }
+            "outputPath": "dist/sbf"
           },
           "configurations": {
             "production": {

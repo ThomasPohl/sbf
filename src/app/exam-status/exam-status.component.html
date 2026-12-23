@@ -1,3 +1,11 @@
-<div class="status"><span class="circle red"></span>{{ progress().open }} offen</div>
-<div class="status"><span class="circle yellow"></span>{{ progress().started }} begonnen</div>
-<div class="status"><span class="circle green"></span>{{ progress().learned }} gelernt</div>
+<h2>{{ progress().learned }} von {{ total() }} Fragen gelernt</h2>
+<div class="bar" aria-hidden="true">
+  <span class="learned" [style.flex-grow]="progress().learned"></span>
+  <span class="started" [style.flex-grow]="progress().started"></span>
+  <span [style.flex-grow]="progress().open"></span>
+</div>
+<ul>
+  <li><span class="dot learned"></span>{{ progress().learned }} gelernt</li>
+  <li><span class="dot started"></span>{{ progress().started }} begonnen</li>
+  <li><span class="dot"></span>{{ progress().open }} offen</li>
+</ul>

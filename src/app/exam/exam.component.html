@@ -1,30 +1,32 @@
-<div class="page">
+<div class="page narrow">
+  <a class="back" routerLink="/exam">Alle Prüfungen</a>
   <h1>{{ exam() }}</h1>
 
   @if (!data.hasValue()) {
     <app-load-state [failed]="data.status() === 'error'" (retry)="data.reload()" />
-  } @else if (!hasQuestions()) {
-    <p>Für diese Prüfung gibt es noch keine Fragen.</p>
   } @else {
-    @if (hasTest()) {
-      <a class="card" [routerLink]="['/exam', exam(), 'test']">
-        <div class="card-body">
-          <h2 class="card-title h5">Prüfung</h2>
-          <p class="card-text">Fragen wie in der theoretischen Prüfung beantworten</p>
-        </div>
-      </a>
+    @if (displayName(data.value()) !== exam()) {
+      <p class="lead">{{ displayName(data.value()) }}</p>
     }
-    <a class="card" [routerLink]="['/exam', exam(), 'learning']">
-      <div class="card-body">
-        <h2 class="card-title h5">Lernen</h2>
-        <p class="card-text">Lernen der notwendigen Fragen für den Führerschein</p>
+    @if (!hasQuestions()) {
+      <p class="empty">Für diese Prüfung gibt es noch keine Fragen.</p>
+    } @else {
+      <app-exam-status [exam]="data.value()" />
+
+      <div class="modes">
+        <section>
+          <h2>Lernen</h2>
+          <p>Neue und falsch beantwortete Fragen kommen am häufigsten. Nach jeder Antwort siehst du die Lösung.</p>
+          <a class="btn" [routerLink]="['/exam', exam(), 'learning']">Fragen lernen</a>
+        </section>
+        @if (hasTest()) {
+          <section>
+            <h2>Prüfung</h2>
+            <p>Ein Fragebogen wie in der theoretischen Prüfung. Das Ergebnis siehst du nach der Abgabe.</p>
+            <a class="btn btn-secondary" [routerLink]="['/exam', exam(), 'test']">Zur Prüfung</a>
+          </section>
+        }
       </div>
-    </a>
-    <div class="card">
-      <div class="card-body">
-        <h2 class="card-title h5">Aktueller Stand</h2>
-        <app-exam-status [exam]="data.value()" />
-      </div>
-    </div>
+    }
   }
 </div>

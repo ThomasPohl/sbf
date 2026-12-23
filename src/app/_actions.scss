@@ -1,0 +1,21 @@
+// The buttons below a question. They stay in view while a long question is scrolled.
+.actions {
+  display: flex;
+  position: sticky;
+  bottom: 0;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--bg);
+
+  .btn {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .btn {
+      flex: 0 1 12rem;
+    }
+  }
+}

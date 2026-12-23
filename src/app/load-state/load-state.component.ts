@@ -7,10 +7,20 @@ import { Component, input, output } from '@angular/core';
     @if (failed()) {
       <div role="alert">
         <p>Die Fragen konnten nicht geladen werden. Bitte prüfe deine Internetverbindung.</p>
-        <button type="button" class="btn btn-light" (click)="retry.emit()">Erneut versuchen</button>
+        <button type="button" class="btn" (click)="retry.emit()">Erneut versuchen</button>
       </div>
     } @else {
       <p role="status">Fragen werden geladen …</p>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      margin-top: 1rem;
     }
   `,
 })
