@@ -1,10 +1,24 @@
 <div class="page">
-  <h1 class="h2">Wähle deine Prüfung</h1>
+  <h1>Wähle deine Prüfung</h1>
 
   @if (exams.hasValue()) {
-    @for (exam of exams.value(); track exam.shortName) {
-      <a class="card exam" [routerLink]="['/exam', exam.shortName]">{{ exam.name }}</a>
-    }
+    <div class="groups">
+      @for (group of groups(); track group.name) {
+        <section>
+          <h2>{{ group.name }}</h2>
+          <ul>
+            @for (exam of group.exams; track exam.shortName) {
+              <li>
+                <a [routerLink]="['/exam', exam.shortName]">
+                  <span class="code">{{ exam.shortName }}</span>
+                  <span class="name">{{ displayName(exam) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
   } @else {
     <app-load-state [failed]="exams.status() === 'error'" (retry)="exams.reload()" />
   }

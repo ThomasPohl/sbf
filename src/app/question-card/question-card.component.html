@@ -1,30 +1,35 @@
-<div class="card">
-  <div class="card-body">
-    <div class="identifier">{{ prepared().question.id }}</div>
-    <h2 class="card-title h5">{{ prepared().question.text }}</h2>
-    @for (src of images(); track $index) {
-      <img [src]="src" class="question-image" alt="Abbildung zur Frage" />
+<div class="identifier">Frage Nr. {{ prepared().question.id }}</div>
+<h2>{{ prepared().question.text }}</h2>
+@for (src of images(); track $index) {
+  <img [src]="src" class="question-image" alt="Abbildung zur Frage" />
+}
+@if (prepared().options.length) {
+  <div class="answers" role="radiogroup" [attr.aria-label]="prepared().question.text">
+    @for (option of prepared().options; track option; let i = $index) {
+      <label
+        class="answer"
+        [class.selected]="selected() === i"
+        [class.is-right]="revealed() && option.correct"
+        [class.is-wrong]="revealed() && selected() === i && !option.correct"
+      >
+        <input
+          type="radio"
+          class="visually-hidden"
+          [name]="group()"
+          [checked]="selected() === i"
+          [disabled]="revealed()"
+          (click)="choose.emit(i)"
+        />
+        @if (revealed() && option.correct) {
+          <span class="mark correct" role="img" aria-label="richtig">✓</span>
+        } @else if (revealed() && selected() === i) {
+          <span class="mark wrong" role="img" aria-label="falsch">✗</span>
+        } @else {
+          <span class="mark"></span>
+        }
+        <span class="text">{{ option.text }}</span>
+      </label>
     }
-    <div role="radiogroup" [attr.aria-label]="prepared().question.text">
-      @for (option of prepared().options; track option; let i = $index) {
-        <label class="answer" [class.selected]="selected() === i">
-          <input
-            type="radio"
-            class="visually-hidden"
-            [name]="group()"
-            [checked]="selected() === i"
-            [disabled]="revealed()"
-            (click)="choose.emit(i)"
-          />
-          {{ option.text }}
-          @if (revealed() && option.correct) {
-            <span class="correct" role="img" aria-label="richtig">✓</span>
-          } @else if (revealed() && selected() === i) {
-            <span class="wrong" role="img" aria-label="falsch">✗</span>
-          }
-        </label>
-      }
-    </div>
-    <ng-content />
   </div>
-</div>
+}
+<ng-content />

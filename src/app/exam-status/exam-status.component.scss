@@ -1,25 +1,42 @@
-.circle {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
+.bar {
+  display: flex;
+  height: 0.875rem;
+  margin: 0.875rem 0 0.75rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+
+  span {
+    flex: 0 0 0;
+  }
+}
+
+.learned {
+  background: var(--right);
+}
+
+.started {
+  background: var(--started);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
   display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
   margin-right: 0.5rem;
-  vertical-align: middle;
-}
+  border-radius: 50%;
 
-.red {
-  background-color: red;
-}
-
-.yellow {
-  background-color: #ffbb00;
-}
-
-.green {
-  background-color: green;
-}
-
-.status {
-  display: inline-block;
-  margin-right: 1.25rem;
+  &:not(.learned, .started) {
+    background: var(--line);
+    box-shadow: inset 0 0 0 1px var(--control-line);
+  }
 }

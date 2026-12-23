@@ -12,4 +12,8 @@ export class ExamStatusComponent {
 
   readonly exam = input.required<ExamData>();
   protected readonly progress = computed(() => this.learning.progress(this.exam()));
+  protected readonly total = computed(() => {
+    const { open, started, learned } = this.progress();
+    return open + started + learned;
+  });
 }

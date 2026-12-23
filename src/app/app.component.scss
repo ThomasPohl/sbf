@@ -1,0 +1,20 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  height: 4rem;
+  padding: 0 max(1.25rem, env(safe-area-inset-left));
+  background: var(--brand);
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}

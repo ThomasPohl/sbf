@@ -1,15 +1,17 @@
 import { Component, effect, inject, input, resource, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LoadStateComponent } from '../load-state/load-state.component';
 import { prepareQuestion } from '../prepare-question';
 import { QuestionCardComponent } from '../question-card/question-card.component';
 import { ExamData, PreparedQuestion } from '../question-overview';
+import { scrollToTop } from '../scroll-to-top';
 import { LearningService } from '../services/learning.service';
 import { QuestionService } from '../services/question-service';
 import { StorageService } from '../services/storage.service';
 
 @Component({
   selector: 'app-exam-learning',
-  imports: [LoadStateComponent, QuestionCardComponent],
+  imports: [LoadStateComponent, QuestionCardComponent, RouterLink],
   templateUrl: './exam-learning.component.html',
   styleUrl: './exam-learning.component.scss',
 })
@@ -79,5 +81,6 @@ export class ExamLearningComponent {
     this.current.set(question && prepareQuestion(question));
     this.selected.set(null);
     this.revealed.set(false);
+    scrollToTop();
   }
 }

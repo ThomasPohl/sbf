@@ -1,4 +1,34 @@
-.card {
-  margin: 1rem 0;
-  text-decoration: none;
+.empty,
+app-exam-status {
+  display: block;
+  margin-top: 2rem;
+}
+
+.modes {
+  display: grid;
+  gap: 2rem 2.5rem;
+  margin-top: 2.5rem;
+
+  @media (min-width: 40rem) {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink);
+
+  p {
+    flex: 1;
+    margin: 0.5rem 0 1.25rem;
+    color: var(--muted);
+  }
+
+  .btn {
+    width: 100%;
+  }
 }

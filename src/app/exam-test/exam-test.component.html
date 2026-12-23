@@ -1,108 +1,122 @@
-<div class="page">
-  <h1 class="h2">Prüfung {{ exam() }}</h1>
+<div class="page" [class.narrow]="phase() !== 'running'">
+  @if (phase() !== 'running') {
+    <a class="back" [routerLink]="['/exam', exam()]">{{ exam() }}</a>
+  }
+  <h1 [class.visually-hidden]="phase() === 'running'">Prüfung {{ exam() }}</h1>
 
   @if (!data.hasValue()) {
     <app-load-state [failed]="data.status() === 'error'" (retry)="data.reload()" />
   } @else if (phase() === 'start') {
     @for (variant of variants(); track variant.name) {
-      <div class="card">
-        <div class="card-body">
-          <h2 class="card-title h5">{{ variant.name }}</h2>
-          <ul>
-            @for (rule of variant.sections; track rule.name) {
-              <li>{{ rule.name }}: {{ rule.questions }} Fragen, mindestens {{ rule.required }} richtig</li>
-            }
-            <li>{{ variant.minutes ? 'Zeit: ' + variant.minutes + ' Minuten' : 'Ohne Zeitbegrenzung' }}</li>
-          </ul>
-          @if (variant.hint) {
-            <p>{{ variant.hint }}</p>
+      <section class="variant">
+        <h2>{{ variant.name }}</h2>
+        <p class="time">{{ variant.minutes ? variant.minutes + ' Minuten Zeit' : 'Ohne Zeitbegrenzung' }}</p>
+        <dl>
+          @for (rule of variant.sections; track rule.name) {
+            <div>
+              <dt>{{ rule.name }}</dt>
+              <dd>{{ rule.questions }} Fragen, mindestens {{ rule.required }} richtig</dd>
+            </div>
           }
-          <button type="button" class="btn btn-primary" (click)="start(data.value(), variant)">Starten</button>
-        </div>
-      </div>
+        </dl>
+        @if (variant.hint) {
+          <p class="hint">{{ variant.hint }}</p>
+        }
+        <button type="button" class="btn" (click)="start(data.value(), variant)">Starten</button>
+      </section>
     } @empty {
-      <p>Für diese Prüfung gibt es keinen Prüfungsmodus.</p>
+      <p class="lead">Für diese Prüfung gibt es keinen Prüfungsmodus.</p>
     }
   } @else if (phase() === 'running') {
     <div class="test-status">
       <span>
-        Frage {{ position() + 1 }} von {{ questions().length }}
+        <strong>Frage {{ position() + 1 }} von {{ questions().length }}</strong>
         @if (sheet()) {
-          (Fragebogen {{ sheet() }})
+          <span class="sheet">Fragebogen {{ sheet() }}</span>
         }
       </span>
       @if (timeLeft()) {
-        <span role="timer">{{ timeLeft() }}</span>
+        <span class="timer" role="timer" aria-label="Verbleibende Zeit">{{ timeLeft() }}</span>
       }
     </div>
 
-    <app-question-card
-      [prepared]="questions()[position()]"
-      [selected]="answers()[position()]"
-      (choose)="answer($event)"
-    >
-      <div class="actions">
-        <button
-          type="button"
-          class="btn btn-outline-primary"
-          [disabled]="position() === 0"
-          (click)="position.set(position() - 1)"
-        >
-          Zurück
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          [disabled]="position() === questions().length - 1"
-          (click)="position.set(position() + 1)"
-        >
-          Weiter
-        </button>
-      </div>
-    </app-question-card>
-
-    <nav class="question-grid" aria-label="Fragen">
-      @for (answer of answers(); track $index) {
-        <button
-          type="button"
-          class="btn btn-sm"
-          [class.btn-light]="answer !== null"
-          [class.btn-outline-light]="answer === null"
-          [class.current]="$index === position()"
-          [attr.aria-current]="$index === position() ? 'step' : null"
-          [attr.aria-label]="'Frage ' + ($index + 1) + (answer === null ? ', offen' : ', beantwortet')"
-          (click)="position.set($index)"
-        >
-          {{ $index + 1 }}
-        </button>
-      }
-    </nav>
-
-    <p>{{ answered() }} von {{ questions().length }} Fragen beantwortet</p>
-    <button type="button" class="btn btn-light" (click)="finish()">Prüfung abgeben</button>
-  } @else {
-    <div class="card" role="status">
-      <div class="card-body">
-        <h2 class="card-title h4">{{ passed() ? 'Bestanden' : 'Nicht bestanden' }}</h2>
-        <ul>
-          @for (result of results(); track result.rule.name) {
-            <li>
-              {{ result.rule.name }}: {{ result.correct }} von {{ result.rule.questions }} richtig (nötig:
-              {{ result.rule.required }}) {{ result.passed ? '✓' : '✗' }}
-            </li>
-          }
-        </ul>
+    <div class="running">
+      <app-question-card
+        [prepared]="questions()[position()]"
+        [selected]="answers()[position()]"
+        (choose)="answer($event)"
+      >
         <div class="actions">
-          <button type="button" class="btn btn-primary" (click)="phase.set('start')">Neue Prüfung</button>
-          <a class="btn btn-outline-primary" [routerLink]="['/exam', exam()]">Zur Übersicht</a>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="position() === 0"
+            (click)="goTo(position() - 1)"
+          >
+            Zurück
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [disabled]="position() === questions().length - 1"
+            (click)="goTo(position() + 1)"
+          >
+            Weiter
+          </button>
         </div>
-      </div>
+      </app-question-card>
+
+      <aside>
+        <p>{{ answered() }} von {{ questions().length }} Fragen beantwortet</p>
+        <nav class="question-grid" aria-label="Fragen">
+          @for (answer of answers(); track $index) {
+            <button
+              type="button"
+              [class.answered]="answer !== null"
+              [class.current]="$index === position()"
+              [attr.aria-current]="$index === position() ? 'step' : null"
+              [attr.aria-label]="'Frage ' + ($index + 1) + (answer === null ? ', offen' : ', beantwortet')"
+              (click)="goTo($index)"
+            >
+              {{ $index + 1 }}
+            </button>
+          }
+        </nav>
+        <button type="button" class="btn btn-secondary" (click)="finish()">Prüfung abgeben</button>
+      </aside>
+    </div>
+  } @else {
+    <div class="result" [class.passed]="passed()" role="status">
+      <h2>{{ passed() ? 'Bestanden' : 'Nicht bestanden' }}</h2>
+      <ul>
+        @for (result of results(); track result.rule.name) {
+          <li>
+            <span class="rule">{{ result.rule.name }}</span>
+            <span>
+              {{ result.correct }} von {{ result.rule.questions }} richtig, nötig sind {{ result.rule.required }}
+            </span>
+            <span class="bar" [class.enough]="result.passed" aria-hidden="true">
+              <span [style.width.%]="(result.correct / result.rule.questions) * 100"></span>
+              <i [style.left.%]="(result.rule.required / result.rule.questions) * 100"></i>
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+    <div class="next">
+      <button type="button" class="btn" (click)="phase.set('start')">Neue Prüfung</button>
+      <a class="btn btn-secondary" [routerLink]="['/exam', exam()]">Zur Übersicht</a>
     </div>
 
     @if (mistakes().length) {
-      <h2 class="h4">Falsch oder nicht beantwortet</h2>
+      <h2 class="mistakes">Falsch oder nicht beantwortet</h2>
       @for (mistake of mistakes(); track mistake.prepared.question.id) {
-        <app-question-card [prepared]="mistake.prepared" [selected]="mistake.answer" [revealed]="true" />
+        <app-question-card
+          class="mistake"
+          [prepared]="mistake.prepared"
+          [selected]="mistake.answer"
+          [revealed]="true"
+        />
       }
     }
   }

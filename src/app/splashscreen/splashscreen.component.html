@@ -1,7 +1,58 @@
-<div class="splash">
-  <p>Bootsführerschein Onlinekurse</p>
-  <div class="logo-container">
-    <app-logo></app-logo>
-  </div>
-  <button type="button" routerLink="/exam">Kurs setzen</button>
+<div class="intro">
+  <h1>Bootsführerschein online lernen</h1>
+  <p>Die Prüfungsfragen für Sportbootführerscheine, SKS und Funkzeugnisse, zum Üben und als Prüfungssimulation.</p>
+  <a class="start" routerLink="/exam">Kurs setzen</a>
 </div>
+
+<!-- A sailing boat in a buoyed channel: red cans to port, green cones to starboard -->
+<svg class="scene" viewBox="0 0 1440 520" aria-hidden="true">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fa3cf" />
+      <stop offset="1" stop-color="#17599c" />
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d3e3ef" />
+      <stop offset="1" stop-color="#fff" />
+    </linearGradient>
+  </defs>
+
+  <path fill="#8fbcdb" d="M0 318c90-34 170-40 260-26s150-22 250-14 170 48 300 52H0z" />
+  <path fill="#6d9fc4" d="M0 326c120-20 200-12 300-16s170 18 270 20H0zM1110 330c70-24 130-38 200-38s90 4 130 8v30z" />
+  <g>
+    <path fill="#fff" d="M1296 214h28l7 88h-42z" />
+    <path fill="#cfdfeb" d="M1296 214h11l-4 88h-14z" />
+    <path fill="#c9302c" d="M1293 240h34l2 24h-38zM1298 196h24v18h-24zM1295 196l15-12 15 12z" />
+  </g>
+
+  <path fill="url(#sea)" d="M0 328h1440v192H0z" />
+  <path fill="#8cc1e2" opacity=".6" d="M120 352h170v3H120zM420 344h110v2H420zM700 356h120v3H700zM1180 350h150v3h-150z" />
+
+  <!-- Boat -->
+  <path fill="#104a84" opacity=".55" d="M846 424c60-14 250-14 318 0-40 18-270 20-318 0z" />
+  <path fill="#e8eff4" d="M1003 62h5v322h-5z" />
+  <path fill="url(#sail)" d="M1012 74c70 86 116 184 128 286-44 8-88 8-128 2z" />
+  <path fill="#bcd3e4" d="M1012 74c14 96 14 196 0 288 14 2 26 3 38 3 8-104-6-206-38-291z" />
+  <path fill="#fff" d="M999 92c-14 104-62 200-132 268 44 10 90 12 132 6z" />
+  <path fill="#d3e3ef" d="M999 92c-14 104-62 200-132 268 14 3 27 5 40 6 58-76 88-170 92-274z" />
+  <path fill="#f6f9fb" d="M850 384h312c-12 26-28 42-52 48H908c-28-8-46-24-58-48z" />
+  <path fill="#123f70" d="M858 398h297c-10 17-24 29-45 34H908c-23-6-39-18-50-34z" />
+  <path fill="#dfe8ee" d="M960 384l12-14h92l18 14z" />
+  <path fill="#cfe6f4" d="M836 430c90 10 250 12 342-2-24 16-90 20-170 20s-150-4-172-18z" />
+
+  <!-- Buoys -->
+  <g>
+    <path fill="#104a84" opacity=".5" d="M770 474h116c-10 12-104 12-116 0z" />
+    <path fill="#d5322d" d="M786 416h72l8 56h-88zM808 356h28l8 60h-44zM808 322h28v24h-28zM820 344h4v14h-4z" />
+    <path fill="#a32020" d="M786 416h22l-4 56h-26zM808 356h9l-3 60h-14zM808 322h9v24h-9z" />
+    <path fill="#cfe6f4" d="M764 470c30 8 88 8 118 0-10 12-108 12-118 0z" />
+  </g>
+  <g>
+    <path fill="#104a84" opacity=".5" d="M1226 446h84c-8 9-76 9-84 0z" />
+    <path fill="#17854a" d="M1239 404h52l6 40h-64zM1254 404l11-44 11 44zM1253 356l12-24 12 24zM1263 354h4v12h-4z" />
+    <path fill="#0e6035" d="M1239 404h16l-3 40h-19zM1254 404l11-44-3 44zM1253 356l12-24-4 24z" />
+    <path fill="#cfe6f4" d="M1222 443c22 6 64 6 86 0-8 9-78 9-86 0z" />
+  </g>
+
+  <path fill="#1d62a6" d="M0 490c120-16 240-16 360 0s240 16 360 0 240-16 360 0 240 16 360 0v30H0z" />
+</svg>

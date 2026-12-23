@@ -1,4 +1,7 @@
-<div class="page">
+<div class="page narrow">
+  <a class="back" [routerLink]="['/exam', exam()]">{{ exam() }}</a>
+  <h1 class="visually-hidden">{{ exam() }} lernen</h1>
+
   @if (!data.hasValue()) {
     <app-load-state [failed]="data.status() === 'error'" (retry)="data.reload()" />
   } @else if (current(); as prepared) {
@@ -8,26 +11,29 @@
       [revealed]="revealed()"
       (choose)="choose($event)"
     >
-      @if (prepared.options.length === 0) {
-        @if (revealed()) {
-          <p class="model-answer">{{ prepared.question.modelAnswer }}</p>
+      @if (prepared.options.length === 0 && revealed()) {
+        <div class="model-answer">
+          <h3>Musterantwort</h3>
+          <p>{{ prepared.question.modelAnswer }}</p>
           @for (src of prepared.question.modelAnswerImages; track $index) {
-            <img [src]="src" class="answer-image" alt="Abbildung zur Antwort" />
+            <img [src]="src" alt="Abbildung zur Antwort" />
           }
-          <div class="actions">
-            <button type="button" class="btn btn-success" (click)="rate(true, data.value())">Gewusst</button>
-            <button type="button" class="btn btn-danger" (click)="rate(false, data.value())">Nicht gewusst</button>
-          </div>
-        } @else {
-          <button type="button" class="btn btn-primary" (click)="revealed.set(true)">Antwort zeigen</button>
-        }
-      } @else if (revealed()) {
-        <button type="button" class="btn btn-primary" (click)="nextQuestion(data.value())">Weiter</button>
-      } @else {
-        <button type="button" class="btn btn-primary" [disabled]="selected() === null" (click)="check()">
-          Prüfen
-        </button>
+        </div>
       }
+      <div class="actions">
+        @if (prepared.options.length === 0) {
+          @if (revealed()) {
+            <button type="button" class="btn btn-secondary" (click)="rate(false, data.value())">Nicht gewusst</button>
+            <button type="button" class="btn" (click)="rate(true, data.value())">Gewusst</button>
+          } @else {
+            <button type="button" class="btn" (click)="revealed.set(true)">Antwort zeigen</button>
+          }
+        } @else if (revealed()) {
+          <button type="button" class="btn" (click)="nextQuestion(data.value())">Weiter</button>
+        } @else {
+          <button type="button" class="btn" [disabled]="selected() === null" (click)="check()">Prüfen</button>
+        }
+      </div>
     </app-question-card>
   } @else {
     <p>Für diese Prüfung gibt es noch keine Fragen.</p>

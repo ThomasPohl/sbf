@@ -4,6 +4,7 @@ import { createTest, ExamVariant, TestSection, variantsOf } from '../exam-rules'
 import { LoadStateComponent } from '../load-state/load-state.component';
 import { QuestionCardComponent } from '../question-card/question-card.component';
 import { ExamData } from '../question-overview';
+import { scrollToTop } from '../scroll-to-top';
 import { QuestionService } from '../services/question-service';
 import { StorageService } from '../services/storage.service';
 
@@ -78,6 +79,12 @@ export class ExamTestComponent {
     this.position.set(0);
     this.phase.set('running');
     this.startTimer(variant.minutes);
+    scrollToTop();
+  }
+
+  protected goTo(position: number): void {
+    this.position.set(position);
+    scrollToTop();
   }
 
   protected answer(option: number): void {
@@ -90,6 +97,7 @@ export class ExamTestComponent {
     }
     clearInterval(this.timer);
     this.phase.set('finished');
+    scrollToTop();
     this.questions().forEach(({ question, options }, i) => {
       const answer = this.answers()[i];
       // Unanswered questions say nothing about the learning progress
