@@ -1,0 +1,51 @@
+.card {
+  margin: 1rem 0;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+}
+
+.identifier {
+  float: right;
+  margin-left: 0.5rem;
+  font-size: 0.8em;
+  color: #666;
+}
+
+.question-image {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.answer {
+  display: block;
+  margin: 10px 0;
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &.selected {
+    border-color: #007bff;
+  }
+
+  &:has(:focus-visible) {
+    outline: 3px solid #1e5799;
+    outline-offset: 2px;
+  }
+
+  &:has(:disabled) {
+    cursor: default;
+  }
+}
+
+.correct {
+  color: green;
+  font-weight: bold;
+}
+
+.wrong {
+  color: red;
+  font-weight: bold;
+}

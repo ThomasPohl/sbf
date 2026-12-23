@@ -1,29 +1,28 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, inject, input, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { variantsOf } from '../exam-rules';
 import { ExamStatusComponent } from '../exam-status/exam-status.component';
-import {LogoComponent} from "../logo/logo.component";
+import { LoadStateComponent } from '../load-state/load-state.component';
+import { QuestionService } from '../services/question-service';
 
 @Component({
   selector: 'app-exam',
+  imports: [ExamStatusComponent, LoadStateComponent, RouterLink],
   templateUrl: './exam.component.html',
-  standalone: true,
-  imports: [ExamStatusComponent, LogoComponent],
-  styleUrl: './exam.component.scss'
+  styleUrl: './exam.component.scss',
 })
 export class ExamComponent {
+  private readonly questionService = inject(QuestionService);
 
-  constructor(private activatedRoute: ActivatedRoute, private _router: Router) {
-    this.activatedRoute.params.subscribe(params => {
-      this.examName = params['exam'] ;
-    });
-  }
+  /** Short name of the exam, from the route. */
+  readonly exam = input.required<string>();
 
-  public gotoLearning(): void {
-    //navigate the browser to /exam/{exam}/learning
-    this._router.navigateByUrl('/exam/' + this.examName + '/learning');
-  }
-
-  public examName: string | null = null;
-
+  protected readonly data = resource({
+    params: () => this.exam(),
+    loader: ({ params }) => this.questionService.loadExam(params),
+  });
+  protected readonly hasQuestions = computed(
+    () => this.data.hasValue() && this.data.value().categories.some((category) => category.questions.length > 0),
+  );
+  protected readonly hasTest = computed(() => this.data.hasValue() && variantsOf(this.data.value()).length > 0);
 }

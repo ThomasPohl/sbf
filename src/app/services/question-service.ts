@@ -1,91 +1,70 @@
-import {HttpClient} from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ExamData, Question, QuestionOverview, Sheet } from '../question-overview';
 
-import {Question, QuestionOverview} from '../question-overview';
-import {Injectable} from '@angular/core';
-import {lastValueFrom, Observable, of, Subject} from 'rxjs';
-import {Exam} from '../exam';
-import {StorageService} from "./storage.service";
+export const OVERVIEW_URL = 'https://thomaspohl.github.io/elwis-json/index.json';
 
-@Injectable({providedIn: 'root'})
+/** Loads the catalogues. Each exam is only downloaded once it is needed. */
+@Injectable({ providedIn: 'root' })
 export class QuestionService {
-  constructor(private http: HttpClient, private storageService: StorageService) {
-    console.log('constructor');
-    this.loadQuestionOverview().then(() => {
-        console.log(this.questionOverview);
-        this.questionOverview
-          .forEach(overview => this.loadQuestionsOfExam(overview.shortName)
-            .then(questions => this.questions.set(overview.shortName, questions))
-            .then(() => console.log('Loaded questions for ' + overview.shortName))
-            .then(() => {
-              if (this.questions.size === this.questionOverview.length) {
-                console.log('All questions loaded');
-                this.questionsLoaded = true;
-                this.questionsLoadedSubject.next(true);
-              }
-            })
-          );
+  private readonly http = inject(HttpClient);
+  private overview?: Promise<QuestionOverview[]>;
+  private readonly exams = new Map<string, Promise<ExamData>>();
 
-      }
-    );
-  }
-
-  private questionOverview: QuestionOverview[] = [];
-  private questions: Map<String, Map<string, Question[]>> = new Map<String, Map<string, Question[]>>();
-  private questionsLoaded: boolean = false;
-  private questionsLoadedSubject: Subject<boolean> = new Subject<boolean>();
-
-
-  private async loadQuestionOverview(): Promise<void> {
-    console.log('loadQuestionOverview');
-    try {
-      const dataPromise = this.http.get<QuestionOverview[]>('https://thomaspohl.github.io/elwis-json/');
-      const data = await lastValueFrom(dataPromise);
-      this.questionOverview = data;
-    } catch (err) {
-      console.log(err);
-    }
-    console.log('complete');
-  }
-
-  getExams(): Exam[] {
-    return this.questionOverview ? this.questionOverview.map(overview => new Exam(overview.name, overview.shortName)) : [];
-  }
-
-  getQuestionsOfExam(exam: string): Map<string, Question[]> {
-    return this.questions.get(exam) || new Map<string, Question[]>();
-  }
-
-
-  async loadQuestionsOfExam(exam: string): Promise<Map<string, Question[]>> {
-    console.log('loadQuestionsOfExam');
-    let result: Map<string, Question[]> = new Map<string, Question[]>();
-    const requests = this.questionOverview.find(overview => overview.shortName == exam)!.categories.map(category => {
-      console.log('loadQuestionsOfExam ' + category.url);
-      return this.http.get<Question[]>(category.url).toPromise()
-        .then(data => {
-          if (data) {
-            result.set(category.name, data);
-            console.log("Loaded " + data.length + " questions for " + category + " in " + exam);
-            data.forEach(question => {
-              //Load from storage
-              question.successfulAttempts = this.storageService.getCorrectAnswerCount(exam, question.id);
-              question.correctAnswer = 0;
-            });
-          }
-        })
-        .catch(err => console.log(err));
+  loadOverview(): Promise<QuestionOverview[]> {
+    this.overview ??= this.get<QuestionOverview[]>(OVERVIEW_URL).catch((err) => {
+      // Forget the failed request, so that the next call tries again
+      this.overview = undefined;
+      throw err;
     });
-
-    await Promise.all(requests);
-    console.log('All requests complete');
-    return result;
-  };
-
-  areQuestionsLoaded(): boolean {
-    return this.questionsLoaded;
+    return this.overview;
   }
 
-  areQuestionsLoadedSubject(): Observable<boolean> {
-   return this.questionsLoadedSubject.asObservable();
+  loadExam(shortName: string): Promise<ExamData> {
+    let exam = this.exams.get(shortName);
+    if (!exam) {
+      exam = this.fetchExam(shortName).catch((err) => {
+        this.exams.delete(shortName);
+        throw err;
+      });
+      this.exams.set(shortName, exam);
+    }
+    return exam;
+  }
+
+  private async fetchExam(shortName: string): Promise<ExamData> {
+    const overview = (await this.loadOverview()).find((exam) => exam.shortName === shortName);
+    if (!overview) {
+      throw new Error(`Unknown exam ${shortName}`);
+    }
+    const [categories, sheets] = await Promise.all([
+      Promise.all(
+        overview.categories.map(async ({ name, url }) => ({
+          name,
+          questions: await this.get<Question[]>(url),
+        })),
+      ),
+      this.loadSheets(overview.distribution),
+    ]);
+    return { name: overview.name, shortName, categories, sheets };
+  }
+
+  /** The sheets are optional: without them the exam mode draws random questions. */
+  private async loadSheets(url: string | undefined): Promise<Sheet[]> {
+    if (!url) {
+      return [];
+    }
+    try {
+      const sheets = await this.get<unknown>(url);
+      return Array.isArray(sheets) ? sheets : [];
+    } catch (err) {
+      console.warn('Could not load the question sheets', err);
+      return [];
+    }
+  }
+
+  private get<T>(url: string): Promise<T> {
+    return firstValueFrom(this.http.get<T>(url));
   }
 }
