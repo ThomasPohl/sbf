@@ -15,6 +15,11 @@ export class QuestionCardComponent {
   /** Emits on every click, also if the answer is already selected. */
   readonly choose = output<number>();
 
+  protected readonly images = computed(() => {
+    const { imageSrc, moreImages = [] } = this.prepared().question;
+    return imageSrc ? [imageSrc, ...moreImages] : [];
+  });
+
   /** Keeps the radio groups apart if several cards are on the page. */
   protected readonly group = computed(() => `question-${this.prepared().question.id}`);
 }

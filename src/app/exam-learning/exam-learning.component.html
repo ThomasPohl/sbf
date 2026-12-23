@@ -11,6 +11,9 @@
       @if (prepared.options.length === 0) {
         @if (revealed()) {
           <p class="model-answer">{{ prepared.question.modelAnswer }}</p>
+          @for (src of prepared.question.modelAnswerImages; track $index) {
+            <img [src]="src" class="answer-image" alt="Abbildung zur Antwort" />
+          }
           <div class="actions">
             <button type="button" class="btn btn-success" (click)="rate(true, data.value())">Gewusst</button>
             <button type="button" class="btn btn-danger" (click)="rate(false, data.value())">Nicht gewusst</button>

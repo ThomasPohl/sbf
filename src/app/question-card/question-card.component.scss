@@ -13,7 +13,11 @@
 .question-image {
   display: block;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 0 auto 0.5rem;
+}
+
+.card-title {
+  white-space: pre-line;
 }
 
 .answer {

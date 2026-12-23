@@ -2,7 +2,7 @@
   <div class="card-body">
     <div class="identifier">{{ prepared().question.id }}</div>
     <h2 class="card-title h5">{{ prepared().question.text }}</h2>
-    @if (prepared().question.imageSrc; as src) {
+    @for (src of images(); track $index) {
       <img [src]="src" class="question-image" alt="Abbildung zur Frage" />
     }
     <div role="radiogroup" [attr.aria-label]="prepared().question.text">

@@ -15,10 +15,13 @@ export interface Question {
   id: string;
   text: string;
   imageSrc?: string;
+  /** Further pictures, if the question has more than one. */
+  moreImages?: string[];
   /** In the official catalogues the first answer is always the correct one. Empty for open questions. */
   answers: string[];
   /** Model answer of an open question (SKS). */
   modelAnswer?: string;
+  modelAnswerImages?: string[];
 }
 
 /** An official question sheet. */

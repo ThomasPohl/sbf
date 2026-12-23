@@ -93,10 +93,25 @@ describe('App', () => {
   });
 
   it('lets the learner rate open questions', async () => {
-    await open('/learning', { Alle: [{ id: '1', text: 'Was ist Lee?', answers: [], modelAnswer: 'Windabgewandt' }] });
+    const gif = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    await open('/learning', {
+      Alle: [
+        {
+          id: '1',
+          text: 'Was ist Lee?',
+          imageSrc: gif,
+          moreImages: [gif],
+          answers: [],
+          modelAnswer: 'Windabgewandt',
+          modelAnswerImages: [gif],
+        },
+      ],
+    });
+    expect(page().querySelectorAll('img')).toHaveLength(2);
     expect(text()).not.toContain('Windabgewandt');
     click(button('Antwort zeigen'));
     expect(text()).toContain('Windabgewandt');
+    expect(page().querySelectorAll('img')).toHaveLength(3);
     click(button('Gewusst'));
     expect(localStorage.getItem('exam_SBF See_question_1_correct_count')).toBe('1');
     expect(text()).not.toContain('Windabgewandt');
