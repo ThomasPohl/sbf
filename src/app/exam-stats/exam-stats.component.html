@@ -1,0 +1,110 @@
+<div class="page narrow">
+  <a class="back" [routerLink]="['/exam', exam()]">{{ exam() }}</a>
+  <h1>Statistik {{ exam() }}</h1>
+
+  @if (!data.hasValue()) {
+    <app-load-state [failed]="data.status() === 'error'" (retry)="data.reload()" />
+  } @else if (stats(); as stats) {
+    @if (!stats.categories.length) {
+      <p class="lead">Für diese Prüfung gibt es noch keine Fragen.</p>
+    } @else {
+      <app-exam-status [exam]="data.value()" />
+
+      <section>
+        <h2>Trefferquote</h2>
+        @if (successRate(stats.answers) !== null) {
+          <p class="rate">
+            <strong>{{ successRate(stats.answers) }} %</strong>
+            {{ stats.answers.right }} von {{ stats.answers.right + stats.answers.wrong }} Antworten richtig
+          </p>
+        } @else {
+          <p class="note">Noch keine Daten. Gezählt wird ab deiner nächsten Antwort.</p>
+        }
+      </section>
+
+      @if (stats.categories.length > 1) {
+        <section>
+          <h2>Themengebiete</h2>
+          <ul class="categories">
+            @for (category of stats.categories; track category.name) {
+              <li>
+                <h3>{{ category.name }}</h3>
+                <app-progress-bar [progress]="category.progress" />
+                <p class="note">
+                  <span>{{ category.progress.learned }} von {{ category.questions }} gelernt</span>
+                  <span>{{ category.progress.started }} begonnen</span>
+                  @if (successRate(category.answers) !== null) {
+                    <span>{{ successRate(category.answers) }} % richtig</span>
+                  }
+                </p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (hasTest() || stats.tests.length) {
+        <section>
+          <h2>Prüfungen</h2>
+          @if (stats.tests.length) {
+            <p class="note">{{ passedTests() }} von {{ stats.tests.length }} bestanden</p>
+            <ul class="tests">
+              @for (test of shorten(stats.tests, allTests()); track $index) {
+                <li>
+                  <span class="outcome" [class.passed]="test.passed">
+                    <span aria-hidden="true">{{ test.passed ? '✓' : '✗' }}</span>
+                    {{ test.passed ? 'Bestanden' : 'Nicht bestanden' }}
+                  </span>
+                  <span>{{ test.correct }} von {{ test.total }} richtig</span>
+                  <span class="note">{{ test.variant }}, {{ formatDate(test.date) }}</span>
+                </li>
+              }
+            </ul>
+            @if (stats.tests.length > shorten(stats.tests, allTests()).length) {
+              <button type="button" class="btn btn-secondary" (click)="allTests.set(true)">
+                Alle {{ stats.tests.length }} Prüfungen zeigen
+              </button>
+            }
+          } @else {
+            <p class="note">Noch keine Ergebnisse. Hier erscheinen die Prüfungen, die du ab jetzt abgibst.</p>
+          }
+        </section>
+      }
+
+      <section>
+        <h2>Schwierige Fragen</h2>
+        @if (stats.difficult.length) {
+          <p class="note">
+            {{ stats.difficult.length }}
+            {{ stats.difficult.length === 1 ? 'Frage hast' : 'Fragen hast' }} du zuletzt falsch beantwortet. Tippe auf
+            eine Frage, um die Lösung zu sehen.
+          </p>
+          @for (item of shorten(stats.difficult, allDifficult()); track item.question.id) {
+            <details>
+              <summary>
+                <span>{{ item.question.text }}</span>
+                @if (item.wrong > 1) {
+                  <span class="note">{{ item.wrong }}-mal falsch</span>
+                }
+              </summary>
+              @for (src of images(item.question); track $index) {
+                <img [src]="src" alt="Abbildung zur Frage" />
+              }
+              <p class="solution">{{ item.question.answers[0] ?? item.question.modelAnswer }}</p>
+              @for (src of item.question.modelAnswerImages; track $index) {
+                <img [src]="src" alt="Abbildung zur Antwort" />
+              }
+            </details>
+          }
+          @if (stats.difficult.length > shorten(stats.difficult, allDifficult()).length) {
+            <button type="button" class="btn btn-secondary" (click)="allDifficult.set(true)">
+              Alle {{ stats.difficult.length }} Fragen zeigen
+            </button>
+          }
+        } @else {
+          <p class="note">Keine Frage, die du zuletzt falsch beantwortet hast.</p>
+        }
+      </section>
+    }
+  }
+</div>
