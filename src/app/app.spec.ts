@@ -136,6 +136,20 @@ describe('App', () => {
 
     expect(page().querySelector('[role=status] h2')!.textContent).toBe(result);
     expect(page().querySelectorAll('app-question-card')).toHaveLength(wrong);
+
+    await harness.navigateByUrl('/exam/SBF%20See/stats');
+    await settle();
+    expect(page().querySelector('.tests')!.textContent).toContain(result);
+    expect(page().querySelector('.tests')!.textContent).toContain(`${30 - wrong} von 30 richtig`);
+    expect(page().querySelectorAll('details')).toHaveLength(wrong);
+  });
+
+  it('shows statistics before anything was answered', async () => {
+    await open('/stats', see());
+    expect(text()).toContain('0 von 285 Fragen gelernt');
+    expect(text()).toContain('Gezählt wird ab deiner nächsten Antwort');
+    expect(text()).toContain('Noch keine Ergebnisse');
+    expect(page().querySelector('details')).toBeNull();
   });
 
   it('hands in the test when the time is up', async () => {

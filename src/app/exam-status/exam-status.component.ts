@@ -1,9 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { ProgressBarComponent } from '../progress-bar/progress-bar.component';
 import { ExamData } from '../question-overview';
 import { LearningService } from '../services/learning.service';
 
 @Component({
   selector: 'app-exam-status',
+  imports: [ProgressBarComponent],
   templateUrl: './exam-status.component.html',
   styleUrl: './exam-status.component.scss',
 })

@@ -98,6 +98,17 @@ export class ExamTestComponent {
     clearInterval(this.timer);
     this.phase.set('finished');
     scrollToTop();
+    const variant = this.variant();
+    // A test without any answer was not really taken
+    if (variant && this.answered() > 0) {
+      this.storage.recordTest(this.exam(), {
+        date: new Date().toISOString(),
+        variant: variant.name,
+        correct: this.results().reduce((sum, result) => sum + result.correct, 0),
+        total: this.questions().length,
+        passed: this.passed(),
+      });
+    }
     this.questions().forEach(({ question, options }, i) => {
       const answer = this.answers()[i];
       // Unanswered questions say nothing about the learning progress

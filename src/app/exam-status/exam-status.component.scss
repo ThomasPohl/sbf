@@ -1,14 +1,5 @@
-.bar {
-  display: flex;
-  height: 0.875rem;
+app-progress-bar {
   margin: 0.875rem 0 0.75rem;
-  overflow: hidden;
-  border-radius: 99px;
-  background: var(--line);
-
-  span {
-    flex: 0 0 0;
-  }
 }
 
 .learned {

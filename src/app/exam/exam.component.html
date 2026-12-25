@@ -12,6 +12,7 @@
       <p class="empty">Für diese Prüfung gibt es noch keine Fragen.</p>
     } @else {
       <app-exam-status [exam]="data.value()" />
+      <a class="stats" [routerLink]="['/exam', exam(), 'stats']">Statistik ansehen</a>
 
       <div class="modes">
         <section>
